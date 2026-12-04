@@ -1,0 +1,1 @@
+Code that runs on the ESP32 in the box: reads the gyro and click sensor and sends aim and shots to the laptop over Wi-Fi. Also holds the fake box script for testing without hardware.

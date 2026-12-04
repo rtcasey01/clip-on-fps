@@ -1,0 +1,9 @@
+# Godot cache.
+.godot/
+
+# Virtual environment and pycache removed for python files. If python is used for the scanner.
+__pycache__/
+.venv/
+
+# If we have an API keys. 
+.env
