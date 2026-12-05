@@ -64,6 +64,7 @@ func take_hit() -> void:
 	if not _alive:
 		return
 	_alive = false
+	Box.target_hit.emit(self)    # Tell the bird was hit
 	collision_layer = 0          # can't be hit twice
 	$AudioStreamPlayer3D.play()
 	_move.kill()

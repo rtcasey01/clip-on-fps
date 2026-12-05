@@ -64,13 +64,6 @@ target_position = Vector3(0, 0, -100)
 collide_with_areas = true
 script = ExtResource("2_jyhfs")
 
-[node name="Label" type="Label" parent="." unique_id=1227497624]
-offset_right = 40.0
-offset_bottom = 23.0
-theme_override_fonts/font = ExtResource("3_tbgi4")
-theme_override_font_sizes/font_size = 8
-script = ExtResource("1_o5qli")
-
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1128305178]
 transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0, 0)
 
@@ -157,3 +150,10 @@ script = ExtResource("13_spawner")
 target_scene = ExtResource("12_target")
 
 [node name="SpawnPoints" type="Node3D" parent="Spawner" unique_id=2129596869]
+
+[node name="Label" type="Label" parent="." unique_id=1524633715]
+offset_right = 40.0
+offset_bottom = 23.0
+theme_override_fonts/font = ExtResource("3_tbgi4")
+theme_override_font_sizes/font_size = 8
+script = ExtResource("1_o5qli")
