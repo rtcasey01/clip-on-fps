@@ -4,19 +4,65 @@
 [ext_resource type="Script" uid="uid://d0ydo8nkopabh" path="res://scripts/debug_readout.gd" id="1_o5qli"]
 [ext_resource type="Script" uid="uid://deljepp381w2c" path="res://scripts/shooter.gd" id="2_jyhfs"]
 [ext_resource type="Texture2D" uid="uid://rnk0jsl53aff" path="res://assets/jayhawk.png" id="3_sugp2"]
+[ext_resource type="FontFile" uid="uid://xwcocorkfa1c" path="res://assets/PressStart2P-Regular.ttf" id="3_tbgi4"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_jyhfs"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_tbgi4"]
+sky_material = SubResource("ProceduralSkyMaterial_jyhfs")
+
+[sub_resource type="Environment" id="Environment_tefeu"]
+background_mode = 1
+background_color = Color(0.37254903, 0.7372549, 0.827451, 1)
+sky = SubResource("Sky_tbgi4")
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.37254903, 0.7372549, 0.827451, 1)
+fog_sky_affect = 0.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_v5fje"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0wfyh"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tbgi4"]
 albedo_texture = ExtResource("3_sugp2")
-uv1_scale = Vector3(2.5, 2.5, 2.5)
 
-[sub_resource type="BoxMesh" id="BoxMesh_v5fje"]
-material = SubResource("StandardMaterial3D_0wfyh")
+[sub_resource type="QuadMesh" id="QuadMesh_jyhfs"]
+material = SubResource("StandardMaterial3D_tbgi4")
+size = Vector2(1.5, 1.5)
+
+[sub_resource type="Gradient" id="Gradient_tefeu"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.29882813, 0.6074219)
+colors = PackedColorArray(0.37254903, 0.65882355, 0.22745098, 1, 0.27450982, 0.5372549, 0.17254902, 1, 0.003921569, 0.19607843, 0.1254902, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_tbgi4"]
+frequency = 0.2
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_jyhfs"]
+width = 50
+height = 50
+noise = SubResource("FastNoiseLite_tbgi4")
+color_ramp = SubResource("Gradient_tefeu")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jyhfs"]
+shading_mode = 0
+albedo_color = Color(0.4862745, 0.9882353, 0, 1)
+albedo_texture = SubResource("NoiseTexture2D_jyhfs")
+uv1_scale = Vector3(50, 50, 50)
+texture_filter = 2
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_v5fje"]
+material = SubResource("StandardMaterial3D_jyhfs")
+size = Vector2(100, 100)
 
 [node name="Main" type="Node3D" unique_id=774595330]
 
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1088860305]
+environment = SubResource("Environment_tefeu")
+
 [node name="Camera3D" type="Camera3D" parent="." unique_id=611289074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 script = ExtResource("1_0wfyh")
 
 [node name="RayCast3D" type="RayCast3D" parent="Camera3D" unique_id=641649670]
@@ -27,6 +73,8 @@ script = ExtResource("2_jyhfs")
 [node name="Label" type="Label" parent="." unique_id=1227497624]
 offset_right = 40.0
 offset_bottom = 23.0
+theme_override_fonts/font = ExtResource("3_tbgi4")
+theme_override_font_sizes/font_size = 8
 script = ExtResource("1_o5qli")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1128305178]
@@ -43,14 +91,18 @@ grow_vertical = 2
 
 [node name="Crosshair" type="Label" parent="HUD/CenterContainer" unique_id=1933190093]
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
+theme_override_fonts/font = ExtResource("3_tbgi4")
+theme_override_font_sizes/font_size = 16
 text = "+"
 
 [node name="Target" type="StaticBody3D" parent="." unique_id=1474096114]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -5)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Target" unique_id=386594125]
 shape = SubResource("BoxShape3D_v5fje")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Target" unique_id=1947392667]
-mesh = SubResource("BoxMesh_v5fje")
+mesh = SubResource("QuadMesh_jyhfs")
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=1259791405]
+mesh = SubResource("PlaneMesh_v5fje")
