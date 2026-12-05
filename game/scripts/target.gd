@@ -17,6 +17,7 @@ var _wiggle: Tween
 
 @onready var _mesh: MeshInstance3D = $Mesh
 @onready var _bubble: Label3D = $Taunt
+@onready var _hit_sound: AudioStreamPlayer3D = $AudioStreamPlayer3D
 
 func _ready() -> void:
 	_bubble.visible = false
@@ -66,7 +67,7 @@ func take_hit() -> void:
 	_alive = false
 	Box.target_hit.emit(self)    # Tell the bird was hit
 	collision_layer = 0          # can't be hit twice
-	$AudioStreamPlayer3D.play()
+	_play_hit_sound()
 	_move.kill()
 	if _wiggle:
 		_wiggle.kill()
@@ -76,3 +77,11 @@ func take_hit() -> void:
 	pop.parallel().tween_property(_bubble, "position:y", 1.4, 0.3)
 	pop.tween_interval(0.15)
 	pop.tween_callback(queue_free)
+
+func _play_hit_sound() -> void:
+	if _hit_sound.stream == null:
+		return
+	# Let the sound finish after the target is freed.
+	_hit_sound.reparent(get_parent())
+	_hit_sound.finished.connect(_hit_sound.queue_free, CONNECT_ONE_SHOT)
+	_hit_sound.play()

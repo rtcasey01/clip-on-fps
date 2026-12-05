@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bi5wgs8oiaquh"]
 
-[ext_resource type="Script" uid="uid://bj4vo5ioucclv" path="res://scenes/randomize_assets.gd" id="1_avsvi"]
+[ext_resource type="Script" uid="uid://cho4mcagx2qxu" path="res://scenes/randomize_assets.gd" id="1_avsvi"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trunk"]
 shading_mode = 0

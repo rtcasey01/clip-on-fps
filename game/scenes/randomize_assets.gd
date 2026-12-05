@@ -15,18 +15,3 @@ func _ready() -> void:
 	foliage_material.albedo_color = foliage_dark.lerp(foliage_light, randf())
 	foliage_mesh.material = foliage_material
 	leaves.mesh = foliage_mesh
-
-	var bushes: MeshInstance3D = $bushes
-	var bush_mesh := bushes.mesh.duplicate() as SphereMesh
-	foliage_mesh.bottom_radius = randf_range(
-		foliage_radius_range.x, foliage_radius_range.y
-	)
-
-	var bush_material := bush_mesh.material.duplicate() as StandardMaterial3D
-	bush_material.albedo_color = foliage_dark.lerp(foliage_light, randf())
-	bush_mesh.material = bush_material
-	leaves.mesh = bush_mesh
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
