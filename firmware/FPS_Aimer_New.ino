@@ -7,30 +7,47 @@
 #include <WiFiUdp.h>
 
 // ---------- Settings ----------
-const char* WIFI_SSID = "YOUR_HOTSPOT_NAME";      // <-- laptop hotspot name (2.4 GHz)
-const char* WIFI_PASS = "YOUR_HOTSPOT_PASSWORD";  // <-- laptop hotspot password
-const int   PORT      = 4210;                     // port Godot listens on
+const char* WIFI_SSID = "CLIPONFPS";   // laptop hotspot name (2.4 GHz)
+const char* WIFI_PASS = "CLIPONFPS";   // laptop hotspot password
+const int   PORT      = 4210;          // port Godot listens on
 // ------------------------------
 
 Adafruit_BNO055 bno(55, 0x28, &Wire);
 WiFiUDP udp;
-IPAddress broadcastIP(255, 255, 255, 255);   // send to everything on the hotspot
+IPAddress laptopIP(192, 168, 137, 1);   // the laptop is always .1 on its own Windows hotspot
 
-constexpr uint32_t sampleInterval = 10;      // 10 ms = 100 messages per second
+constexpr uint32_t sampleInterval = 10;  // 10 ms = 100 messages per second
 uint32_t lastSampleAt = 0;
 
 int shots = 0;   // trigger count  (stays 0 until the click sensor is added)
 int rc    = 0;   // recenter count (stays 0 until the button is added)
 
+bool wifiUp() {
+    // Connected if the status says so OR we have an IP address
+    return WiFi.status() == WL_CONNECTED || WiFi.localIP() != IPAddress(0, 0, 0, 0);
+}
+
 void connectWiFi() {
+    WiFi.persistent(false);      // don't reuse saved Wi-Fi settings from old uploads
     WiFi.mode(WIFI_STA);
-    WiFi.setSleep(false);                    // power saving makes aim laggy
+    WiFi.disconnect(true);       // clear any half-open connection
+    delay(200);
     WiFi.begin(WIFI_SSID, WIFI_PASS);
+
     Serial.print("Connecting to WiFi");
-    while (WiFi.status() != WL_CONNECTED) {
+    unsigned long start = millis();
+    while (!wifiUp()) {
         delay(250);
-        Serial.printf(" status=%d\n", WiFi.status());
+        Serial.printf(" status=%d", WiFi.status());
+        if (millis() - start > 10000) {          // stuck 10 s? start over
+            Serial.println("\nRetrying...");
+            WiFi.disconnect(true);
+            delay(200);
+            WiFi.begin(WIFI_SSID, WIFI_PASS);
+            start = millis();
+        }
     }
+    WiFi.setSleep(false);        // power saving makes aim laggy; set AFTER connecting
     Serial.print("\nWiFi connected, IP: ");
     Serial.println(WiFi.localIP());
 }
@@ -66,8 +83,8 @@ void setup() {
 }
 
 void loop() {
-    // Reconnect if the hotspot drops
-    if (WiFi.status() != WL_CONNECTED) {
+    // Reconnect only if we've actually lost our IP
+    if (!wifiUp()) {
         connectWiFi();
     }
 
@@ -84,7 +101,7 @@ void loop() {
                  "{\"p\":1,\"q\":[%.4f,%.4f,%.4f,%.4f],\"shots\":%d,\"rc\":%d}",
                  q.w(), q.x(), q.y(), q.z(), shots, rc);
 
-        udp.beginPacket(broadcastIP, PORT);
+        udp.beginPacket(laptopIP, PORT);
         udp.write((const uint8_t*)msg, strlen(msg));
         udp.endPacket();
     }
