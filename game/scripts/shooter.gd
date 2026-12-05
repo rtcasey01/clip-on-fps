@@ -9,8 +9,10 @@ func _ready() -> void:
 	_reload_timer.timeout.connect(func(): _reload_player.play())
 
 func _on_shot() -> void:
-	_reload_player.stop()
+	if not _reload_timer.is_stopped() or _reload_player.playing:
+		return
 	_shot_player.play()
+	_reload_player.pitch_scale = randf_range(0.80, 1.1)
 	_reload_timer.start()
 	force_raycast_update()
 	if is_colliding():
@@ -22,3 +24,15 @@ func _on_shot() -> void:
 			print("blocked by ", hit.name)
 	else:
 		print("miss")
+	Game.shot_resolved.emit()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		var camera := get_parent() as Camera3D
+		var controller_aim := target_position
+
+		target_position = to_local(camera.project_position(event.position, 100.0))
+		Box.shot_fired.emit()
+		target_position = controller_aim
+
+		get_viewport().set_input_as_handled()

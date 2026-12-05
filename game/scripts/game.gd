@@ -2,6 +2,8 @@ extends Node
 # Autoload named "Game". Shared by every screen and the 3D world.
 # Reads the box data from your friend's "Box" autoload and handles calibration.
 
+signal shot_resolved
+
 # ---- Match these to the variable names in box.gd ----
 const BOX_QUAT_VAR := "aim"           # latest aim as a Quaternion
 const BOX_SHOTS_VAR := "shots"        # shot counter (int)

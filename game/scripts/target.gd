@@ -21,7 +21,7 @@ var _wiggle: Tween
 
 func _ready() -> void:
 	_bubble.visible = false
-	Box.shot_fired.connect(_on_any_shot)
+	Game.shot_resolved.connect(_check_miss)
 
 	var start_y := position.y
 	_move = create_tween()
@@ -49,10 +49,6 @@ func _say(text: String) -> void:
 	_bubble.text = text
 	_bubble.visible = true
 
-func _on_any_shot() -> void:
-	# Wait one frame so the shooter resolves first; if we're still alive, it was a miss.
-	call_deferred("_check_miss")
-
 func _check_miss() -> void:
 	if _alive and _up:
 		_say(MISS_TAUNTS.pick_random())
@@ -66,7 +62,10 @@ func take_hit() -> void:
 		return
 	_alive = false
 	collision_layer = 0          # can't be hit twice
+
+
 	_play_hit_sound()
+
 	_move.kill()
 	if _wiggle:
 		_wiggle.kill()
@@ -83,4 +82,5 @@ func _play_hit_sound() -> void:
 	# Let the sound finish after the target is freed.
 	_hit_sound.reparent(get_parent())
 	_hit_sound.finished.connect(_hit_sound.queue_free, CONNECT_ONE_SHOT)
+	_hit_sound.pitch_scale = randf_range(0.50, 2.1)
 	_hit_sound.play()
