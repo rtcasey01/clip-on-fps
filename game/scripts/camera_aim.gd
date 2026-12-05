@@ -10,4 +10,4 @@ func _process(_delta: float) -> void:
 	quaternion = quaternion.slerp(target, 0.3)   # smoothing
 
 func _remap(q: Quaternion) -> Quaternion:
-	return Quaternion(q.x, q.z, -q.y, q.w)   # sensor Z-up → Godot Y-up
+	return Quaternion(-q.x, q.z, q.y, q.w)   # sensor -> Godot axes (was: q.x, q.z, -q.y)

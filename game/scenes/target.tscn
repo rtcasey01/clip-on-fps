@@ -1,42 +1,42 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bpxb3ayrypke1"]
 
-[ext_resource type="Script" path="res://scripts/target.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/rival_bird.png" id="2_tex"]
-[ext_resource type="FontFile" path="res://assets/PressStart2P-Regular.ttf" id="3_font"]
+[ext_resource type="Script" uid="uid://dnux75frpjtcw" path="res://scripts/target.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cd1e7giw7vfcq" path="res://assets/clipart1260072.png" id="2_nlbrr"]
+[ext_resource type="FontFile" uid="uid://xwcocorkfa1c" path="res://assets/PressStart2P-Regular.ttf" id="3_font"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bird"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2x57b"]
 transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
 cull_mode = 2
 shading_mode = 0
-albedo_texture = ExtResource("2_tex")
+albedo_texture = ExtResource("2_nlbrr")
 texture_filter = 0
 billboard_mode = 1
 
-[sub_resource type="QuadMesh" id="QuadMesh_bird"]
-material = SubResource("StandardMaterial3D_bird")
-size = Vector2(1.2, 1.2)
+[sub_resource type="QuadMesh" id="QuadMesh_lj6w4"]
+material = SubResource("StandardMaterial3D_2x57b")
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bird"]
 size = Vector3(1, 1, 0.1)
 
-[node name="Jayhawk" type="AnimatableBody3D"]
+[node name="Jayhawk" type="AnimatableBody3D" unique_id=1828938183]
 sync_to_physics = false
 script = ExtResource("1_script")
 
-[node name="Mesh" type="MeshInstance3D" parent="."]
-mesh = SubResource("QuadMesh_bird")
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=920001726]
+mesh = SubResource("QuadMesh_lj6w4")
 
-[node name="Shape" type="CollisionShape3D" parent="."]
+[node name="Shape" type="CollisionShape3D" parent="." unique_id=433107740]
 shape = SubResource("BoxShape3D_bird")
 
-[node name="Taunt" type="Label3D" parent="."]
+[node name="Taunt" type="Label3D" parent="." unique_id=59011816]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 pixel_size = 0.016
 billboard = 1
 no_depth_test = true
 texture_filter = 0
 modulate = Color(1, 0.92, 0.2, 1)
-outline_modulate = Color(0, 0, 0, 1)
 text = "HA HA!"
 font = ExtResource("3_font")
 font_size = 16
