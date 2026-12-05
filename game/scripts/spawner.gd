@@ -7,14 +7,17 @@ signal _spot_freed
 const TOTAL_ROUNDS := 100
 var HAWKS_PER_ROUND := 3
 const ROUND_BREAK := 4
+const TREE_SCENE := preload("res://scenes/tree.tscn")
 
 @export var target_scene: PackedScene
 @export var spawn_every := 1.2
+@export var extra_forest_trees := 100
 
 var _spots: Array = []
 var _occupied: Array[Node3D] = []
 
 func _ready() -> void:
+	_layout_arena()
 	_spots = $SpawnPoints.get_children()
 	if target_scene == null or _spots.is_empty():
 		return
@@ -66,3 +69,37 @@ func _spawn() -> void:
 func _release_spot(spot: Node3D) -> void:
 	_occupied.erase(spot)
 	_spot_freed.emit()
+
+func _layout_arena() -> void:
+	var camera: Camera3D = $"../Camera3D"
+	var origin := camera.global_position
+	origin.y = 0.0
+
+	var forest: Node3D = $"../Forest"
+	for _i in range(extra_forest_trees):
+		var tree := TREE_SCENE.instantiate() as Node3D
+		tree.scale = Vector3.ONE * randf_range(1.0, 1.5)
+		forest.add_child(tree)
+
+	var trees := forest.get_children()
+	for i in range(trees.size()):
+		var tree := trees[i] as Node3D
+		var direction := _arc_direction(i, trees.size(), 180)
+		tree.global_position = origin + direction * randf_range(18.5, 40)
+
+	var bushes := get_node("../Bushes").get_children()
+	for i in range(bushes.size()):
+		var bush := bushes[i] as Node3D
+		var direction := _arc_direction(i, bushes.size(), 55)
+		bush.global_position = origin + direction * randf_range(6, 18.0)
+
+		var marker := Marker3D.new()
+		marker.name = "Spot%d" % (i + 1)
+		$SpawnPoints.add_child(marker)
+		marker.global_position = bush.global_position + direction * 1.2
+		marker.global_position += Vector3.UP * 0.3
+
+func _arc_direction(index: int, count: int, rang: float) -> Vector3:
+	var fraction := (index + randf_range(0.35, 0.65)) / count
+	var angle := deg_to_rad(lerpf(-rang, rang, fraction))
+	return Vector3(sin(angle), 0.0, -cos(angle))

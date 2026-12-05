@@ -4,7 +4,7 @@ extends AnimatableBody3D
 ## Mocks you if you shoot and miss while it's up.
 
 @export var peek_height := 1.2   # how far it rises (meters)
-@export var up_time := 1.8       # seconds fully visible before ducking
+@export var up_time := 2.4       # seconds fully visible before ducking
 
 const POP_TAUNTS := ["HA HA!", "OVER HERE!", "TOO SLOW!", "NICE AIM!", "BOO!", "ROCK CHALK!"]
 const MISS_TAUNTS := ["MISSED ME!", "WHIFF!", "SO CLOSE!", "NOPE!", "TRY AGAIN!"]
