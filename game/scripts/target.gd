@@ -65,6 +65,7 @@ func take_hit() -> void:
 		return
 	_alive = false
 	collision_layer = 0          # can't be hit twice
+	$AudioStreamPlayer3D.play()
 	_move.kill()
 	if _wiggle:
 		_wiggle.kill()
