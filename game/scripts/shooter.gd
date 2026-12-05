@@ -30,6 +30,7 @@ func _check_shot() -> void:
 		Vector2(-0.707, 0.707), Vector2(0.707, 0.707),
 	]
 	var blocked_by := ""
+	var tree_hit: Node = null
 	for offset in offsets:
 		target_position = to_local(camera.project_position(
 			aim_position + offset * shot_spread_pixels, 100.0
@@ -44,7 +45,11 @@ func _check_shot() -> void:
 			print("HIT: ", hit.name)
 			return
 		blocked_by = hit.name
+		if tree_hit == null and hit.has_method("tree_hit"):
+			tree_hit = hit
 	target_position = original_target
+	if tree_hit:
+		tree_hit.tree_hit()
 	if blocked_by != "":
 		print("blocked by ", blocked_by)
 	else:

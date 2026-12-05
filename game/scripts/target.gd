@@ -19,6 +19,8 @@ var _wiggle: Tween
 @onready var _hitbox: CollisionShape3D = $Shape
 @onready var _bubble: Label3D = $Taunt
 @onready var _hit_sound: AudioStreamPlayer3D = $AudioStreamPlayer3D
+@onready var _ding: AudioStreamPlayer3D = $ding
+
 
 func _ready() -> void:
 	_bubble.visible = false
@@ -76,6 +78,7 @@ func take_hit() -> void:
 	if _wiggle:
 		_wiggle.kill()
 	_bubble.text = "OW!"
+	
 	var pop := create_tween()    # quick shrink "poof"
 	pop.tween_property(_mesh, "scale", Vector3.ZERO, 0.15)
 	pop.parallel().tween_property(_bubble, "position:y", 1.4, 0.3)
@@ -90,3 +93,12 @@ func _play_hit_sound() -> void:
 	_hit_sound.finished.connect(_hit_sound.queue_free, CONNECT_ONE_SHOT)
 	_hit_sound.pitch_scale = randf_range(0.50, 2.1)
 	_hit_sound.play()
+
+	if _ding.stream == null:
+		return
+	# Let the sound finish after the target is freed.
+	_ding.reparent(get_parent())
+	_ding.finished.connect(_ding.queue_free, CONNECT_ONE_SHOT)
+	_ding.pitch_scale = randf_range(1.2, 1.5)
+	_ding.play()
+

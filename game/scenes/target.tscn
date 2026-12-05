@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://cd1e7giw7vfcq" path="res://assets/clipart1260072.png" id="2_nlbrr"]
 [ext_resource type="FontFile" uid="uid://xwcocorkfa1c" path="res://assets/PressStart2P-Regular.ttf" id="3_font"]
 [ext_resource type="AudioStream" uid="uid://bo6xsbmpdc6f0" path="res://assets/universfield-male-death-scream-123078.mp3" id="4_kuto0"]
+[ext_resource type="AudioStream" uid="uid://cxis1arqha107" path="res://assets/hit.mp3" id="5_2x57b"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2x57b"]
 transparency = 2
@@ -45,3 +46,7 @@ outline_size = 6
 
 [node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=546270521]
 stream = ExtResource("4_kuto0")
+
+[node name="ding" type="AudioStreamPlayer3D" parent="." unique_id=931985951]
+stream = ExtResource("5_2x57b")
+volume_db = 12.0
