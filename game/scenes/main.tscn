@@ -9,8 +9,8 @@
 [ext_resource type="PackedScene" path="res://scenes/bush.tscn" id="11_bush"]
 [ext_resource type="PackedScene" uid="uid://bpxb3ayrypke1" path="res://scenes/target.tscn" id="12_target"]
 [ext_resource type="Script" uid="uid://dtkyvgomooslt" path="res://scripts/spawner.gd" id="13_spawner"]
-[ext_resource type="AudioStream" uid="uid://m2ks87hw8vqv" path="res://scenes/universfield-shotgun-blast-352038.mp3" id="14_shot"]
-[ext_resource type="AudioStream" uid="uid://dm2jtr6fmq7wg" path="res://scenes/freesound_community-realistic-shotgun-cocking-sound-38640.mp3" id="15_reload"]
+[ext_resource type="AudioStream" uid="uid://dtw2856tujqp7" path="res://scenes/ShotGunBlast.wav" id="14_shot"]
+[ext_resource type="AudioStream" uid="uid://je6tareb8rus" path="res://scenes/Reload.wav" id="15_reload"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_jyhfs"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
