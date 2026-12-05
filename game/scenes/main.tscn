@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://dtkyvgomooslt" path="res://scripts/spawner.gd" id="13_spawner"]
 [ext_resource type="AudioStream" uid="uid://dtw2856tujqp7" path="res://scenes/ShotGunBlast.wav" id="14_shot"]
 [ext_resource type="AudioStream" uid="uid://je6tareb8rus" path="res://scenes/Reload.wav" id="15_reload"]
+[ext_resource type="Script" path="res://scripts/reload_ring.gd" id="16_reload_ring"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_jyhfs"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -92,6 +93,7 @@ offset_right = 248.0
 offset_bottom = 143.0
 theme_override_fonts/font = ExtResource("3_tbgi4")
 theme_override_font_sizes/font_size = 16
+script = ExtResource("16_reload_ring")
 
 [node name="TextureRect" type="TextureRect" parent="HUD/Crosshair" unique_id=1474590978]
 layout_mode = 0
