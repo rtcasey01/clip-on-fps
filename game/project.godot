@@ -18,6 +18,7 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 
 Box="*uid://boin3orjvypgx"
 Game="*uid://c72dpl8evt7p4"
+ScoreCalculation="*uid://bk43gsnfs0vyi"
 
 [display]
 

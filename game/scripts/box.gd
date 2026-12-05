@@ -2,6 +2,7 @@ extends Node
 
 signal shot_fired
 signal recentered
+signal target_hit(target: Node3D) 
 
 const PORT := 4210
 const HOTSPOT_BROADCAST := "192.168.137.255"  # "everyone on the laptop hotspot"
