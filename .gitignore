@@ -6,4 +6,4 @@ __pycache__/
 .venv/
 
 # If we have an API keys. 
-.env
+.env.DS_Store
