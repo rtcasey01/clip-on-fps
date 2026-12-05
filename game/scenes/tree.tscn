@@ -1,4 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bi5wgs8oiaquh"]
+
+[ext_resource type="Script" uid="uid://bj4vo5ioucclv" path="res://scenes/randomize_assets.gd" id="1_avsvi"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trunk"]
 shading_mode = 0
@@ -39,16 +41,17 @@ height = 1.6
 radial_segments = 6
 rings = 1
 
-[node name="Tree" type="Node3D"]
+[node name="Tree" type="Node3D" unique_id=637991621]
+script = ExtResource("1_avsvi")
 
-[node name="Trunk" type="MeshInstance3D" parent="."]
+[node name="Trunk" type="MeshInstance3D" parent="." unique_id=2003549325]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 mesh = SubResource("CylinderMesh_trunk")
 
-[node name="Leaves" type="MeshInstance3D" parent="."]
+[node name="Leaves" type="MeshInstance3D" parent="." unique_id=431276945]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 mesh = SubResource("CylinderMesh_leaves")
 
-[node name="Top" type="MeshInstance3D" parent="."]
+[node name="Top" type="MeshInstance3D" parent="." unique_id=1834197370]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
 mesh = SubResource("CylinderMesh_top")
