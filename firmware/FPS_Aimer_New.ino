@@ -29,7 +29,7 @@ void connectWiFi() {
     Serial.print("Connecting to WiFi");
     while (WiFi.status() != WL_CONNECTED) {
         delay(250);
-        Serial.print(".");
+        Serial.printf(" status=%d\n", WiFi.status());
     }
     Serial.print("\nWiFi connected, IP: ");
     Serial.println(WiFi.localIP());
