@@ -3,7 +3,7 @@ extends Control
 # Buttons still work with a mouse too.
 # Needs unique-name nodes: %StartGameButton, %RecalibrateButton (Buttons)
 
-const WORLD_SCENE := "res://world.tscn"                      # your friend's world scene
+const WORLD_SCENE := "res://scenes/main.tscn"                # your friend's world scene
 const CALIBRATE_SCENE := "res://scenes/calibrate_screen.tscn"
 
 const DEGREES_TO_EDGE := 25.0   # how far you turn the toy to reach the screen edge
@@ -33,12 +33,23 @@ func _ready() -> void:
 	%StartGameButton.pressed.connect(func(): get_tree().change_scene_to_file(WORLD_SCENE))
 	%RecalibrateButton.pressed.connect(func(): get_tree().change_scene_to_file(CALIBRATE_SCENE))
 
+	var skip := get_node_or_null("%SkipButton") as Button
+	if skip:
+		skip.text = "Skip to game (dev)"
+		skip.pressed.connect(func(): get_tree().change_scene_to_file(WORLD_SCENE))
+
 	for b in find_children("*", "Button", true, false):
-		buttons.append(b)
+		if b != skip:
+			buttons.append(b)
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Dev bypass: the backslash key jumps straight into the game
+	if event is InputEventKey and event.pressed and event.keycode == KEY_BACKSLASH:
+		get_tree().change_scene_to_file(WORLD_SCENE)
 
 func _process(delta: float) -> void:
 	# Move the crosshair with the gun (smoothed)
-	var a := Game.aim_angles()
+	var a: Vector2 = Game.aim_angles()
 	var px_per_rad := (size.x / 2.0) / deg_to_rad(DEGREES_TO_EDGE)
 	var target := size / 2.0 + Vector2(-a.x, -a.y) * px_per_rad
 	target = target.clamp(Vector2.ZERO, size)
@@ -54,7 +65,7 @@ func _process(delta: float) -> void:
 			hovered = b
 
 	# Trigger pull presses the hovered button
-	var s := Game.shots()
+	var s: int = Game.shots()
 	if s != last_shots:
 		last_shots = s
 		if hovered:
