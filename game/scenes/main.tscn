@@ -66,8 +66,6 @@ target_position = Vector3(0, 0, -100)
 collide_with_areas = true
 script = ExtResource("2_jyhfs")
 
-<<<<<<< HEAD
-=======
 [node name="ShotPlayer" type="AudioStreamPlayer3D" parent="Camera3D/RayCast3D" unique_id=733850814]
 stream = ExtResource("14_shot")
 
@@ -78,14 +76,6 @@ stream = ExtResource("15_reload")
 wait_time = 0.5
 one_shot = true
 
-[node name="Label" type="Label" parent="." unique_id=1227497624]
-offset_right = 40.0
-offset_bottom = 23.0
-theme_override_fonts/font = ExtResource("3_tbgi4")
-theme_override_font_sizes/font_size = 8
-script = ExtResource("1_o5qli")
-
->>>>>>> f929208a544f45d4d7507d597c06b148894995e6
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1128305178]
 transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0, 0)
 
