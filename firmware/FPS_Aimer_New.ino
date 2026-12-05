@@ -22,6 +22,11 @@ uint32_t lastSampleAt = 0;
 int shots = 0;   // trigger count  (stays 0 until the click sensor is added)
 int rc    = 0;   // recenter count (stays 0 until the button is added)
 
+// Send report counters
+uint32_t sentCount = 0;
+uint32_t failCount = 0;
+uint32_t lastReport = 0;
+
 bool wifiUp() {
     return WiFi.status() == WL_CONNECTED || WiFi.localIP() != IPAddress(0, 0, 0, 0);
 }
@@ -56,6 +61,7 @@ void connectWiFi() {
         }
     }
     WiFi.setSleep(false);        // power saving makes aim laggy; set AFTER connecting
+    udp.begin(PORT);             // open the UDP socket once we're connected
     Serial.print("\nWiFi connected, IP: ");
     Serial.println(WiFi.localIP());
 }
@@ -116,7 +122,16 @@ void loop() {
 
         udp.beginPacket(laptopIP, PORT);
         udp.write((const uint8_t*)msg, strlen(msg));
-        udp.endPacket();
+        if (udp.endPacket()) sentCount++; else failCount++;
+
+        // Once a second: report what's happening
+        if (now - lastReport >= 1000) {
+            lastReport = now;
+            Serial.printf("IP %s  sent %lu  failed %lu  signal %d\n",
+                          WiFi.localIP().toString().c_str(),
+                          (unsigned long)sentCount, (unsigned long)failCount, WiFi.RSSI());
+            Serial.println(msg);   // the last message, so you can check its format
+        }
     }
 
     delay(1);
