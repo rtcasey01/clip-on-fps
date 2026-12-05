@@ -157,21 +157,3 @@ script = ExtResource("13_spawner")
 target_scene = ExtResource("12_target")
 
 [node name="SpawnPoints" type="Node3D" parent="Spawner" unique_id=2129596869]
-
-[node name="Spot1" type="Marker3D" parent="Spawner/SpawnPoints" unique_id=263393943]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.3, -7.8)
-
-[node name="Spot2" type="Marker3D" parent="Spawner/SpawnPoints" unique_id=1131398726]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.3, -10.3)
-
-[node name="Spot3" type="Marker3D" parent="Spawner/SpawnPoints" unique_id=1070921896]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0.3, -8.8)
-
-[node name="Spot4" type="Marker3D" parent="Spawner/SpawnPoints" unique_id=898902470]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.3, -11.3)
-
-[node name="Spot5" type="Marker3D" parent="Spawner/SpawnPoints" unique_id=1420016559]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.3, -13.8)
-
-[node name="Spot6" type="Marker3D" parent="Spawner/SpawnPoints" unique_id=1107904292]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.3, -12.8)
