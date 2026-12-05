@@ -14,7 +14,7 @@ const int   PORT      = 4210;          // port Godot listens on
 
 Adafruit_BNO055 bno(55, 0x28, &Wire);
 WiFiUDP udp;
-IPAddress laptopIP(192, 168, 137, 1);   // the laptop is always .1 on its own Windows hotspot
+IPAddress laptopIP(192, 168, 137, 1);  // the laptop is always .1 on its own Windows hotspot
 
 constexpr uint32_t sampleInterval = 10;  // 10 ms = 100 messages per second
 uint32_t lastSampleAt = 0;
@@ -23,17 +23,25 @@ int shots = 0;   // trigger count  (stays 0 until the click sensor is added)
 int rc    = 0;   // recenter count (stays 0 until the button is added)
 
 bool wifiUp() {
-    // Connected if the status says so OR we have an IP address
     return WiFi.status() == WL_CONNECTED || WiFi.localIP() != IPAddress(0, 0, 0, 0);
 }
 
 void connectWiFi() {
-    WiFi.persistent(false);      // don't reuse saved Wi-Fi settings from old uploads
+    WiFi.persistent(false);
     WiFi.mode(WIFI_STA);
-    WiFi.disconnect(true);       // clear any half-open connection
+    WiFi.disconnect();
     delay(200);
-    WiFi.begin(WIFI_SSID, WIFI_PASS);
 
+    // Diagnostics: which networks can the board see?
+    Serial.println("Scanning for networks...");
+    int n = WiFi.scanNetworks();
+    for (int i = 0; i < n; i++) {
+        Serial.printf("  %s  ch%d  auth=%d  signal=%d\n",
+                      WiFi.SSID(i).c_str(), WiFi.channel(i),
+                      WiFi.encryptionType(i), WiFi.RSSI(i));
+    }
+
+    WiFi.begin(WIFI_SSID, WIFI_PASS);
     Serial.print("Connecting to WiFi");
     unsigned long start = millis();
     while (!wifiUp()) {
@@ -41,7 +49,7 @@ void connectWiFi() {
         Serial.printf(" status=%d", WiFi.status());
         if (millis() - start > 10000) {          // stuck 10 s? start over
             Serial.println("\nRetrying...");
-            WiFi.disconnect(true);
+            WiFi.disconnect();
             delay(200);
             WiFi.begin(WIFI_SSID, WIFI_PASS);
             start = millis();
@@ -65,11 +73,9 @@ void setup() {
     #endif
     delay(100);
 
-    // Initialize I2C
     Wire.begin();
     Wire.setClock(100000);
 
-    // Initialize BNO055
     if (!bno.begin(OPERATION_MODE_NDOF)) {
         Serial.println("BNO055 not found!");
         while (true) {
@@ -79,11 +85,18 @@ void setup() {
     bno.setExtCrystalUse(true);
     Serial.println("BNO055 initialized.");
 
+    // Diagnostics: print WHY it disconnects
+    WiFi.onEvent([](WiFiEvent_t event, WiFiEventInfo_t info) {
+        if (event == ARDUINO_EVENT_WIFI_STA_DISCONNECTED)
+            Serial.printf("\nDisconnected, reason=%d\n", info.wifi_sta_disconnected.reason);
+        if (event == ARDUINO_EVENT_WIFI_STA_GOT_IP)
+            Serial.println("\nGot IP!");
+    });
+
     connectWiFi();
 }
 
 void loop() {
-    // Reconnect only if we've actually lost our IP
     if (!wifiUp()) {
         connectWiFi();
     }
