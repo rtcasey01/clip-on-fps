@@ -1,0 +1,56 @@
+[gd_scene format=3 uid="uid://jlvxspwdfcuo"]
+
+[ext_resource type="Script" uid="uid://laynwehtsgj7" path="res://scripts/camera_aim.gd" id="1_0wfyh"]
+[ext_resource type="Script" uid="uid://d0ydo8nkopabh" path="res://scripts/debug_readout.gd" id="1_o5qli"]
+[ext_resource type="Script" uid="uid://deljepp381w2c" path="res://scripts/shooter.gd" id="2_jyhfs"]
+[ext_resource type="Texture2D" uid="uid://rnk0jsl53aff" path="res://assets/jayhawk.png" id="3_sugp2"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v5fje"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0wfyh"]
+albedo_texture = ExtResource("3_sugp2")
+uv1_scale = Vector3(2.5, 2.5, 2.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v5fje"]
+material = SubResource("StandardMaterial3D_0wfyh")
+
+[node name="Main" type="Node3D" unique_id=774595330]
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=611289074]
+script = ExtResource("1_0wfyh")
+
+[node name="RayCast3D" type="RayCast3D" parent="Camera3D" unique_id=641649670]
+target_position = Vector3(0, 0, -100)
+collide_with_areas = true
+script = ExtResource("2_jyhfs")
+
+[node name="Label" type="Label" parent="." unique_id=1227497624]
+offset_right = 40.0
+offset_bottom = 23.0
+script = ExtResource("1_o5qli")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1128305178]
+transform = Transform3D(1, 0, 0, 0, 0.70710677, 0.70710677, 0, -0.70710677, 0.70710677, 0, 0, 0)
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=992690930]
+
+[node name="CenterContainer" type="CenterContainer" parent="HUD" unique_id=2113016111]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Crosshair" type="Label" parent="HUD/CenterContainer" unique_id=1933190093]
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "+"
+
+[node name="Target" type="StaticBody3D" parent="." unique_id=1474096114]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Target" unique_id=386594125]
+shape = SubResource("BoxShape3D_v5fje")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Target" unique_id=1947392667]
+mesh = SubResource("BoxMesh_v5fje")
