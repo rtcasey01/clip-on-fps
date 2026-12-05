@@ -13,7 +13,6 @@ config_version=5
 config/name="clip-on-fps"
 run/main_scene="uid://jlvxspwdfcuo"
 config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="res://icon.svg"
 
 [autoload]
 

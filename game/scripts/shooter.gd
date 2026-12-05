@@ -6,6 +6,11 @@ func _ready() -> void:
 func _on_shot() -> void:
 	force_raycast_update()
 	if is_colliding():
-		print("HIT: ", get_collider().name)
+		var hit := get_collider()
+		if hit.has_method("take_hit"):
+			hit.take_hit()
+			print("HIT: ", hit.name)
+		else:
+			print("blocked by ", hit.name)
 	else:
 		print("miss")

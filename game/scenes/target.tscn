@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/target.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/rival_bird.png" id="2_tex"]
+[ext_resource type="FontFile" path="res://assets/PressStart2P-Regular.ttf" id="3_font"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bird"]
+transparency = 2
+cull_mode = 2
+shading_mode = 0
+albedo_texture = ExtResource("2_tex")
+texture_filter = 0
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_bird"]
+material = SubResource("StandardMaterial3D_bird")
+size = Vector2(1.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bird"]
+size = Vector3(1, 1, 0.1)
+
+[node name="Jayhawk" type="AnimatableBody3D"]
+sync_to_physics = false
+script = ExtResource("1_script")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("QuadMesh_bird")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_bird")
+
+[node name="Taunt" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+pixel_size = 0.016
+billboard = 1
+no_depth_test = true
+texture_filter = 0
+modulate = Color(1, 0.92, 0.2, 1)
+outline_modulate = Color(0, 0, 0, 1)
+text = "HA HA!"
+font = ExtResource("3_font")
+font_size = 16
+outline_size = 6
