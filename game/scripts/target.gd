@@ -16,6 +16,7 @@ var _move: Tween
 var _wiggle: Tween
 
 @onready var _mesh: MeshInstance3D = $Mesh
+@onready var _hitbox: CollisionShape3D = $Shape
 @onready var _bubble: Label3D = $Taunt
 @onready var _hit_sound: AudioStreamPlayer3D = $AudioStreamPlayer3D
 
@@ -39,7 +40,9 @@ func _on_up() -> void:
 	# side-to-side wiggle while it's up (a little dance)
 	_wiggle = create_tween().set_loops()
 	_wiggle.tween_property(_mesh, "position:x", 0.12, 0.12)
+	_wiggle.parallel().tween_property(_hitbox, "position:x", 0.12, 0.12)
 	_wiggle.tween_property(_mesh, "position:x", -0.12, 0.12)
+	_wiggle.parallel().tween_property(_hitbox, "position:x", -0.12, 0.12)
 
 func _on_duck() -> void:
 	_up = false
@@ -55,7 +58,9 @@ func _check_miss() -> void:
 		# quick hop to rub it in
 		var hop := create_tween()
 		hop.tween_property(_mesh, "position:y", 0.2, 0.08)
+		hop.parallel().tween_property(_hitbox, "position:y", 0.2, 0.08)
 		hop.tween_property(_mesh, "position:y", 0.0, 0.08)
+		hop.parallel().tween_property(_hitbox, "position:y", 0.0, 0.08)
 
 func take_hit() -> void:
 	if not _alive:

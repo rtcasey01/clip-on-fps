@@ -42,7 +42,10 @@ func _process(delta: float) -> void:
 	while _udp.get_available_packet_count() > 0:
 		var raw := _udp.get_packet()
 		var from_ip := _udp.get_packet_ip()
-		var msg = JSON.parse_string(raw.get_string_from_utf8())
+		var text := raw.get_string_from_utf8()
+		if text == "hi":
+			continue
+		var msg = JSON.parse_string(text)
 		if typeof(msg) != TYPE_DICTIONARY or not msg.has_all(["q", "shots", "rc"]):
 			continue  # skip our own "hi" echoes and any bad messages
 		_count += 1

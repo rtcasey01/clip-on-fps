@@ -1,5 +1,7 @@
 extends RayCast3D
 
+@export_range(0.0, 30.0, 1.0) var shot_spread_pixels := 8.0
+
 @onready var _shot_player: AudioStreamPlayer3D = $ShotPlayer
 @onready var _reload_player: AudioStreamPlayer3D = $ReloadPlayer
 @onready var _reload_timer: Timer = $ReloadTimer
@@ -14,17 +16,39 @@ func _on_shot() -> void:
 	_shot_player.play()
 	_reload_player.pitch_scale = randf_range(0.80, 1.1)
 	_reload_timer.start()
-	force_raycast_update()
-	if is_colliding():
+	_check_shot()
+	Game.shot_resolved.emit()
+
+func _check_shot() -> void:
+	var camera := get_parent() as Camera3D
+	var original_target := target_position
+	var aim_position := camera.unproject_position(to_global(original_target))
+	var offsets := [
+		Vector2.ZERO,
+		Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT,
+		Vector2(-0.707, -0.707), Vector2(0.707, -0.707),
+		Vector2(-0.707, 0.707), Vector2(0.707, 0.707),
+	]
+	var blocked_by := ""
+	for offset in offsets:
+		target_position = to_local(camera.project_position(
+			aim_position + offset * shot_spread_pixels, 100.0
+		))
+		force_raycast_update()
+		if not is_colliding():
+			continue
 		var hit := get_collider()
 		if hit.has_method("take_hit"):
+			target_position = original_target
 			hit.take_hit()
 			print("HIT: ", hit.name)
-		else:
-			print("blocked by ", hit.name)
+			return
+		blocked_by = hit.name
+	target_position = original_target
+	if blocked_by != "":
+		print("blocked by ", blocked_by)
 	else:
 		print("miss")
-	Game.shot_resolved.emit()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:

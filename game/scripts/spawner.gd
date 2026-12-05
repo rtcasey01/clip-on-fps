@@ -1,12 +1,11 @@
 extends Node3D
 
-## Spawns waves of hawks at random free spawn points.
-
 signal _spot_freed
 
 const TOTAL_ROUNDS := 100
 var HAWKS_PER_ROUND := 3
-const ROUND_BREAK := 4
+const FIRST_ROUND_DELAY := 7.0
+const ROUND_BREAK := 8.5
 const TREE_SCENE := preload("res://scenes/tree.tscn")
 
 @export var target_scene: PackedScene
@@ -14,8 +13,10 @@ const TREE_SCENE := preload("res://scenes/tree.tscn")
 @export var extra_forest_trees := 100
 
 var _spots: Array = []
+var current_round := 0
 var _occupied: Array[Node3D] = []
 
+## enemy spawn/waves
 func _ready() -> void:
 	_layout_arena()
 	_spots = $SpawnPoints.get_children()
@@ -25,11 +26,14 @@ func _ready() -> void:
 	var timer := Timer.new()
 	timer.one_shot = true
 	add_child(timer)
+	current_round = 1
+
 	for round_number in range(1, TOTAL_ROUNDS + 1):
 		var spawn_interval := _spawn_interval_for_round(round_number)
 		var hawks := _hawks_for_round(round_number)
-		timer.start(spawn_interval if round_number == 1 else ROUND_BREAK)
-		await timer.timeout
+		timer.start(FIRST_ROUND_DELAY if round_number == 1 else ROUND_BREAK)
+		current_round = round_number
+		await timer.timeout	
 		await _play_round(timer, spawn_interval, hawks)
 
 func _spawn_interval_for_round(round_number: int) -> float:
@@ -70,6 +74,8 @@ func _release_spot(spot: Node3D) -> void:
 	_occupied.erase(spot)
 	_spot_freed.emit()
 
+
+## Arena spawn
 func _layout_arena() -> void:
 	var camera: Camera3D = $"../Camera3D"
 	var origin := camera.global_position
@@ -85,13 +91,13 @@ func _layout_arena() -> void:
 	for i in range(trees.size()):
 		var tree := trees[i] as Node3D
 		var direction := _arc_direction(i, trees.size(), 180)
-		tree.global_position = origin + direction * randf_range(18.5, 40)
+		tree.global_position = origin + direction * randf_range(16, 40)
 
 	var bushes := get_node("../Bushes").get_children()
 	for i in range(bushes.size()):
 		var bush := bushes[i] as Node3D
 		var direction := _arc_direction(i, bushes.size(), 55)
-		bush.global_position = origin + direction * randf_range(6, 18.0)
+		bush.global_position = origin + direction * randf_range(6, 14)
 
 		var marker := Marker3D.new()
 		marker.name = "Spot%d" % (i + 1)
