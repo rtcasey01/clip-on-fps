@@ -4,7 +4,7 @@ extends AnimatableBody3D
 ## Mocks you if you shoot and miss while it's up.
 
 @export var peek_height := 1.2   # how far it rises (meters)
-@export var up_time := 2.4       # seconds fully visible before ducking
+@export var up_time := 3.2       # seconds fully visible before ducking (was 2.4)
 
 const POP_TAUNTS := ["HA HA!", "OVER HERE!", "TOO SLOW!", "NICE AIM!", "BOO!", "ROCK CHALK!"]
 const MISS_TAUNTS := ["MISSED ME!", "WHIFF!", "SO CLOSE!", "NOPE!", "TRY AGAIN!"]
@@ -23,6 +23,7 @@ var _wiggle: Tween
 
 
 func _ready() -> void:
+	add_to_group("targets")      # so aim assist can find birds
 	_bubble.visible = false
 	Game.shot_resolved.connect(_check_miss)
 
@@ -101,3 +102,10 @@ func _play_hit_sound() -> void:
 	_ding.finished.connect(_ding.queue_free, CONNECT_ONE_SHOT)
 	_ding.pitch_scale = randf_range(1.2, 1.5)
 	_ding.play()
+
+# ---- Aim assist hooks (used by camera_aim.gd) ----
+func is_aimable() -> bool:
+	return _alive and _up     # only birds that are up and not already hit
+
+func aim_point() -> Vector3:
+	return _mesh.global_position

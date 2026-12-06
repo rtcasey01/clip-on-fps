@@ -2,9 +2,24 @@ extends Node3D
 
 signal _spot_freed
 
+## Difficulty per round. Tune these numbers to change how hard each round is.
+##   birds:  how many birds pop up this round
+##   gap:    seconds between one bird popping up and the next
+##   up:     seconds each bird stays fully up before ducking
+##   max_up: most birds allowed up at the same time
+##   assist: aim-assist strength this round (camera pull toward nearby birds)
+## Note: the gun has a 0.5 s cooldown after every shot, so a player gets about 2 shots per second.
+const ROUNDS := [
+	{"birds": 3,  "gap": 3.0,  "up": 6.0, "max_up": 1, "assist": 0.30},  # 1: practically can't miss
+	{"birds": 5,  "gap": 2.2,  "up": 4.5, "max_up": 1, "assist": 0.22},  # 2: easy warm-up
+	{"birds": 6,  "gap": 2.0,  "up": 4.0, "max_up": 2, "assist": 0.20},  # 3: two birds can be up now
+	{"birds": 7,  "gap": 1.8,  "up": 3.5, "max_up": 2, "assist": 0.17},  # 4: a bit quicker
+	{"birds": 8,  "gap": 1.6,  "up": 3.0, "max_up": 2, "assist": 0.14},  # 5: hardest, beatable after a few games
+]
 const TOTAL_ROUNDS := 5
-var HAWKS_PER_ROUND := 3
 const FIRST_ROUND_DELAY := 7.0
+const SPOT_COOLDOWN := 2.5        # seconds a bush stays empty after its bird is gone
+const AFTER_FREE_DELAY := 0.7     # pause before a new bird replaces one that just left/died
 const ROUND_BREAK := 8.5
 const TREE_SCENE := preload("res://scenes/tree.tscn")
 const END_MENU := preload("res://scripts/end_menu.gd")
@@ -12,12 +27,12 @@ const END_MENU := preload("res://scripts/end_menu.gd")
 signal game_over   # emitted after the last round is cleared
 
 @export var target_scene: PackedScene
-@export var spawn_every := 1.2
 @export var extra_forest_trees := 100
 
 var _spots: Array = []
 var current_round := 0
 var _occupied: Array[Node3D] = []
+var _freed_at := {}               # spot -> time its last bird disappeared
 
 ## enemy spawn/waves
 func _ready() -> void:
@@ -32,13 +47,15 @@ func _ready() -> void:
 	add_child(timer)
 	current_round = 1
 
-	for round_number in range(1, TOTAL_ROUNDS + 1):
-		var spawn_interval := _spawn_interval_for_round(round_number)
-		var hawks := _hawks_for_round(round_number)
+	var camera := get_node_or_null("../Camera3D")
+	for round_number in range(1, ROUNDS.size() + 1):
+		var cfg: Dictionary = ROUNDS[round_number - 1]
 		timer.start(FIRST_ROUND_DELAY if round_number == 1 else ROUND_BREAK)
 		current_round = round_number
-		await timer.timeout	
-		await _play_round(timer, spawn_interval, hawks)
+		if camera and "aim_assist" in camera:
+			camera.aim_assist = cfg["assist"]
+		await timer.timeout
+		await _play_round(timer, cfg)
 
 	# All rounds done: short pause, then the end-of-game menu
 	timer.start(1.5)
@@ -59,26 +76,22 @@ func _show_end_menu() -> void:
 	hud.add_child(menu)
 	hud.move_child(menu, 0)   # keep the crosshair drawn on top of the menu
 
-func _spawn_interval_for_round(round_number: int) -> float:
-	var difficulty_step := floori((round_number - 1) / 5.0)
-	return spawn_every * pow(0.95, difficulty_step)
-
-func _hawks_for_round(round_number: int) -> int:
-	var completed_steps := floori(round_number / 3.0)
-	return HAWKS_PER_ROUND + (round_number - 1) + 3 * completed_steps
-
-func _play_round(timer: Timer, spawn_interval: float, hawks: int) -> void:
-	for hawk_number in range(hawks):
-		if hawk_number > 0:
-			timer.start(spawn_interval)
+func _play_round(timer: Timer, cfg: Dictionary) -> void:
+	var limit := mini(int(cfg["max_up"]), _spots.size())
+	for bird_number in range(int(cfg["birds"])):
+		if bird_number > 0:
+			timer.start(cfg["gap"])
 			await timer.timeout
-		while _occupied.size() == _spots.size():
-			await _spot_freed
-		_spawn()
-	while not _occupied.is_empty():
+		if _occupied.size() >= limit:       # too many birds up: wait for one to go away...
+			while _occupied.size() >= limit:
+				await _spot_freed
+			timer.start(AFTER_FREE_DELAY)     # ...then pause so a kill doesn't look like the bird came right back
+			await timer.timeout
+		_spawn(cfg["up"])
+	while not _occupied.is_empty():          # round ends when the last bird is gone
 		await _spot_freed
 
-func _spawn() -> void:
+func _spawn(up_time: float) -> void:
 	if target_scene == null or _spots.is_empty():
 		return
 
@@ -86,14 +99,28 @@ func _spawn() -> void:
 	if open_spots.is_empty():
 		return
 
-	var spot: Node3D = open_spots.pick_random()
+	# Prefer bushes that have been empty for a while, so a new bird never pops up
+	# right where one was just shot. If every open bush is "cooling down", use the
+	# one that has been empty the longest.
+	var now := Time.get_ticks_msec() / 1000.0
+	var rested := open_spots.filter(func(spot): return now - float(_freed_at.get(spot, -INF)) >= SPOT_COOLDOWN)
+	var spot: Node3D
+	if not rested.is_empty():
+		spot = rested.pick_random()
+	else:
+		spot = open_spots[0]
+		for candidate in open_spots:
+			if float(_freed_at.get(candidate, -INF)) < float(_freed_at.get(spot, -INF)):
+				spot = candidate
 	var bird := target_scene.instantiate() as Node3D
 	bird.position = to_local(spot.global_position)
+	bird.set("up_time", up_time)             # set BEFORE add_child (the bird starts moving in _ready)
 	_occupied.append(spot)
 	bird.tree_exited.connect(_release_spot.bind(spot), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 	add_child(bird)
 
 func _release_spot(spot: Node3D) -> void:
+	_freed_at[spot] = Time.get_ticks_msec() / 1000.0
 	_occupied.erase(spot)
 	_spot_freed.emit()
 

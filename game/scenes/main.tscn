@@ -224,7 +224,3 @@ script = ExtResource("13_spawner")
 target_scene = ExtResource("12_target")
 
 [node name="SpawnPoints" type="Node3D" parent="Spawner" unique_id=2129596869]
-
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=626252902]
-stream = ExtResource("16_jbj1t")
-autoplay = true

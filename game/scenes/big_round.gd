@@ -3,9 +3,16 @@ extends Label
 @onready var spawner := $"../../Spawner"
 
 var _shown_round := 0
+
+# Announcer voice for each round: res://assets/sounds/round_1.wav ... round_5.wav
+const ROUND_CALLOUT := "res://assets/sounds/round_%d.wav"
+var _voice: AudioStreamPlayer
 var _fade: Tween
 
 func _ready() -> void:
+	_voice = AudioStreamPlayer.new()
+	_voice.volume_db = 9.0          # louder so it cuts through the music
+	add_child(_voice)
 	modulate.a = 0.0
 	hide()
 
@@ -18,6 +25,7 @@ func _show_round(round_number: int) -> void:
 	if _fade and _fade.is_running():
 		_fade.kill()
 	text = "ROUND %d" % round_number
+	_play_callout(round_number)
 	modulate.a = 0.0
 	show()
 	_fade = create_tween()
@@ -28,3 +36,10 @@ func _show_round(round_number: int) -> void:
 		_fade.tween_interval(5.5)
 	_fade.tween_property(self, "modulate:a", 0.0, 1.0)
 	_fade.tween_callback(hide)
+
+func _play_callout(round_number: int) -> void:
+	var path := ROUND_CALLOUT % round_number
+	if not ResourceLoader.exists(path):
+		return                      # no recording for this round: banner only
+	_voice.stream = load(path)
+	_voice.play()

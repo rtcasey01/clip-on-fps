@@ -8,13 +8,12 @@ extends RayCast3D
 
 func _ready() -> void:
 	Box.shot_fired.connect(_on_shot)
-	_reload_timer.timeout.connect(func(): _reload_player.play())
+	# Reload sound removed: the gun just has a short cooldown (ReloadTimer, 0.5 s) between shots
 
 func _on_shot() -> void:
 	if not _reload_timer.is_stopped() or _reload_player.playing:
 		return
 	_shot_player.play()
-	_reload_player.pitch_scale = randf_range(0.80, 1.1)
 	_reload_timer.start()
 	_check_shot()
 	Game.shot_resolved.emit()
