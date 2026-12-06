@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rnk0jsl53aff"
-path.s3tc="res://.godot/imported/jayhawk.png-d8757534dc2f643166b2fefaeff2f426.s3tc.ctex"
+uid="uid://cd1e7giw7vfcq"
+path.s3tc="res://.godot/imported/bird.png-6c7f48668d20ffec08f2ad7f2266eb6f.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -11,8 +11,8 @@ metadata={
 
 [deps]
 
-source_file="res://assets/jayhawk.png"
-dest_files=["res://.godot/imported/jayhawk.png-d8757534dc2f643166b2fefaeff2f426.s3tc.ctex"]
+source_file="res://assets/bird.png"
+dest_files=["res://.godot/imported/bird.png-6c7f48668d20ffec08f2ad7f2266eb6f.s3tc.ctex"]
 
 [params]
 

@@ -92,9 +92,9 @@ func _apply_aim_assist() -> void:
 	var best := Vector2.ZERO
 	var found := false
 	for t in get_tree().get_nodes_in_group("targets"):
-		if not t.has_method("is_aimable") or not t.is_aimable():
+		if not t.has_method("is_aimable") or not t.call("is_aimable"):
 			continue
-		var d: Vector3 = global_basis.inverse() * (t.aim_point() - global_position)
+		var d: Vector3 = global_basis.inverse() * (t.call("aim_point") - global_position)
 		if d.z >= 0.0:   # behind the camera
 			continue
 		var t_yaw := atan2(-d.x, -d.z)

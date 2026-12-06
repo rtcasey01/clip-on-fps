@@ -77,7 +77,7 @@ func _ready() -> void:
 		var color := Color.WHITE
 		if i < board.size():
 			var e: Dictionary = board[i]
-			row_text = "%d. %5d  %3d%%  %s" % [i + 1, int(e["score"]), int(e["acc"]), str(e["time"])]
+			row_text = "%d.  %5d   %3d%%" % [i + 1, int(e["score"]), int(e["acc"])]
 			if i == my_rank:
 				color = NEW_COLOR          # this game's entry
 		else:
