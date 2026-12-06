@@ -65,6 +65,12 @@ func _ready() -> void:
 	for b in find_children("*", "Button", true, false):
 		if b != skip:
 			buttons.append(b)
+	
+	var tween := create_tween().set_parallel(true)
+	for child in get_children():
+		if child is CanvasItem and not child.name in ["Background", "Blur", "Dim"]:
+			child.modulate.a = 0.0
+			tween.tween_property(child, "modulate:a", 1.0, 0.5)
 
 func _input(event: InputEvent) -> void:
 	# Mouse clicks fire too (sound only; buttons still handle the click themselves)

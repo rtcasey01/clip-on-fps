@@ -19,6 +19,10 @@ var overlay: Control   # the target is drawn on this layer, above any background
 var calibrated := false
 var t := 0.0
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_calibrate()
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)  # make this screen fill the window
 	if calibrate_button:
@@ -43,6 +47,7 @@ func _process(delta: float) -> void:
 	t += delta
 	queue_redraw()
 	overlay.queue_redraw()
+	
 
 func _calibrate() -> void:
 	if calibrated:
@@ -53,7 +58,11 @@ func _calibrate() -> void:
 		instructions.text = "Calibrated!"
 	if calibrate_button:
 		calibrate_button.disabled = true
-	await get_tree().create_timer(0.8).timeout
+	var tween := create_tween().set_parallel(true)
+	for child in get_children():
+		if child is CanvasItem and not child.name in ["Background", "Blur", "Dim"]:
+			tween.tween_property(child, "modulate:a", 0.0, 0.5)
+	await tween.finished
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 func _draw() -> void:
