@@ -2,11 +2,14 @@ extends Node3D
 
 signal _spot_freed
 
-const TOTAL_ROUNDS := 100
+const TOTAL_ROUNDS := 5
 var HAWKS_PER_ROUND := 3
 const FIRST_ROUND_DELAY := 7.0
 const ROUND_BREAK := 8.5
 const TREE_SCENE := preload("res://scenes/tree.tscn")
+const END_MENU := preload("res://scripts/end_menu.gd")
+
+signal game_over   # emitted after the last round is cleared
 
 @export var target_scene: PackedScene
 @export var spawn_every := 1.2
@@ -18,6 +21,7 @@ var _occupied: Array[Node3D] = []
 
 ## enemy spawn/waves
 func _ready() -> void:
+	ScoreCalculation.reset()   # fresh score/accuracy every game
 	_layout_arena()
 	_spots = $SpawnPoints.get_children()
 	if target_scene == null or _spots.is_empty():
@@ -35,6 +39,25 @@ func _ready() -> void:
 		current_round = round_number
 		await timer.timeout	
 		await _play_round(timer, spawn_interval, hawks)
+
+	# All rounds done: short pause, then the end-of-game menu
+	timer.start(1.5)
+	await timer.timeout
+	ScoreCalculation.finish()
+	game_over.emit()
+	_show_end_menu()
+
+func _show_end_menu() -> void:
+	var hud := get_node_or_null("../HUD")
+	if hud == null:
+		return
+	for label_name in ["Score", "Accuracy"]:   # the menu shows these now
+		var label := hud.get_node_or_null(label_name)
+		if label:
+			label.hide()
+	var menu: Control = END_MENU.new()
+	hud.add_child(menu)
+	hud.move_child(menu, 0)   # keep the crosshair drawn on top of the menu
 
 func _spawn_interval_for_round(round_number: int) -> float:
 	var difficulty_step := floori((round_number - 1) / 5.0)

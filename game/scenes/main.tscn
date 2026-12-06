@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://jlvxspwdfcuo"]
 
 [ext_resource type="Script" uid="uid://laynwehtsgj7" path="res://scripts/camera_aim.gd" id="1_0wfyh"]
-[ext_resource type="Script" uid="uid://d0ydo8nkopabh" path="res://scripts/debug_readout.gd" id="1_o5qli"]
 [ext_resource type="Script" uid="uid://deljepp381w2c" path="res://scripts/shooter.gd" id="2_jyhfs"]
 [ext_resource type="FontFile" uid="uid://xwcocorkfa1c" path="res://assets/PressStart2P-Regular.ttf" id="3_tbgi4"]
 [ext_resource type="Texture2D" uid="uid://wgat0owarbsd" path="res://assets/crosshair.png" id="6_ya4ey"]
@@ -116,6 +115,7 @@ offset_right = -22.0
 offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_fonts/font = ExtResource("3_tbgi4")
 theme_override_font_sizes/font_size = 16
 text = "Score: 0"
 horizontal_alignment = 2
@@ -134,6 +134,7 @@ offset_right = 190.0
 offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_fonts/font = ExtResource("3_tbgi4")
 theme_override_font_sizes/font_size = 16
 text = "ACCURACY: --"
 vertical_alignment = 1
@@ -223,14 +224,6 @@ script = ExtResource("13_spawner")
 target_scene = ExtResource("12_target")
 
 [node name="SpawnPoints" type="Node3D" parent="Spawner" unique_id=2129596869]
-
-[node name="Label" type="Label" parent="." unique_id=1524633715]
-offset_top = 2.0
-offset_right = 40.0
-offset_bottom = 25.0
-theme_override_fonts/font = ExtResource("3_tbgi4")
-theme_override_font_sizes/font_size = 5
-script = ExtResource("1_o5qli")
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=626252902]
 stream = ExtResource("16_jbj1t")

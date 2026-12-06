@@ -101,4 +101,3 @@ func _play_hit_sound() -> void:
 	_ding.finished.connect(_ding.queue_free, CONNECT_ONE_SHOT)
 	_ding.pitch_scale = randf_range(1.2, 1.5)
 	_ding.play()
-
