@@ -20,9 +20,9 @@ func _process(_delta: float) -> void:
 		_progress = 1.0
 	queue_redraw()
 
-func _draw() -> void:
-	if _progress >= 1.0:
-		return
-	var start_angle := -PI / 2.0
-	var end_angle := start_angle + TAU * clampf(_progress, 0.0, 1.0)
-	draw_arc(size / 2.0, 24.0, start_angle, end_angle, 48, Color.WHITE, 2.0, true)
+#func _draw() -> void:
+#	if _progress >= 1.0:
+#		return
+#	var start_angle := -PI / 2.0
+#	var end_angle := start_angle + TAU * clampf(_progress, 0.0, 1.0)
+#	draw_arc(size / 2.0, 24.0, start_angle, end_angle, 48, Color.WHITE, 2.0, true)
