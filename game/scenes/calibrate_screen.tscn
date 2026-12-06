@@ -1,6 +1,18 @@
 [gd_scene format=3 uid="uid://u7k6qleywequ"]
 
 [ext_resource type="Script" uid="uid://b0au8efnfbvd2" path="res://scripts/calibrate_screen.gd" id="1_3pme2"]
+[ext_resource type="Texture2D" uid="uid://4g8sdj0ahisy" path="res://scripts/Clip-On-FPS-Menu_BG.jpg" id="2_s6ah0"]
+[ext_resource type="Shader" uid="uid://c36trib48kj7c" path="res://shaders/center_blur.gdshader" id="3_l07v5"]
+[ext_resource type="Texture2D" uid="uid://liiglc6anhy1" path="res://scripts/Frame 2.png" id="4_g6tcp"]
+[ext_resource type="Texture2D" uid="uid://ctg8wox6l0v07" path="res://scripts/Frame 3.png" id="5_p3qet"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_5rojc"]
+shader = ExtResource("3_l07v5")
+shader_parameter/center_blur = 4.0
+shader_parameter/edge_blur = 0.0
+shader_parameter/reach = 1.0
+shader_parameter/softness = 0.8
+shader_parameter/tint = Color(0, 0, 0, 0)
 
 [node name="CalibrateScreen" type="Control" unique_id=2049268561]
 layout_mode = 3
@@ -10,14 +22,38 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_3pme2")
+metadata/_edit_use_anchors_ = true
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=549221398]
+[node name="Background" type="TextureRect" parent="." unique_id=16636420]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+texture = ExtResource("2_s6ah0")
+expand_mode = 1
+
+[node name="Blur" type="ColorRect" parent="." unique_id=155991329]
+material = SubResource("ShaderMaterial_5rojc")
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=549221398]
+layout_mode = 1
+anchors_preset = 13
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -183.0
+offset_top = -107.0
+offset_right = 3533.0
+offset_bottom = 4162.9995
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(0.1, 0.1)
 metadata/_edit_group_ = true
 
 [node name="VBox" type="VBoxContainer" parent="CenterContainer" unique_id=572152176]
@@ -26,13 +62,25 @@ theme_override_constants/separation = 28
 
 [node name="Title" type="Label" parent="CenterContainer/VBox" unique_id=1168956818]
 layout_mode = 2
-
-[node name="Spacer" type="Control" parent="CenterContainer/VBox" unique_id=1133815617]
-custom_minimum_size = Vector2(0, 340)
-layout_mode = 2
+size_flags_horizontal = 0
+text = "Calibrate Your Weapon"
 
 [node name="Instructions" type="Label" parent="CenterContainer/VBox" unique_id=631589328]
 layout_mode = 2
 
 [node name="CalibrateButton" type="Button" parent="CenterContainer/VBox" unique_id=1569657708]
 layout_mode = 2
+
+[node name="InstructionsImage" type="TextureRect" parent="CenterContainer/VBox" unique_id=1122168769]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+texture = ExtResource("4_g6tcp")
+
+[node name="Spacer" type="Control" parent="CenterContainer/VBox" unique_id=1133815617]
+custom_minimum_size = Vector2(0, 340)
+layout_mode = 2
+
+[node name="InstuctionsImageTwo" type="TextureRect" parent="CenterContainer/VBox" unique_id=1023296302]
+layout_mode = 2
+texture = ExtResource("5_p3qet")
